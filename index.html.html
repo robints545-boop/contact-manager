@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Contact Manager</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: #f4f4f4;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 40px auto;
+      background: #ffffff;
+      padding: 20px 25px 30px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      text-align: center;
+      margin-top: 0;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+
+    .form-group {
+      flex: 1;
+      min-width: 150px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 4px;
+      color: #555;
+    }
+
+    input[type="text"],
+    input[type="tel"] {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    button {
+      flex: 1;
+      min-width: 140px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: transform 0.05s ease, box-shadow 0.1s ease, background 0.2s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.15) inset;
+    }
+
+    .btn-add { background: #4caf50; color: #fff; }
+    .btn-update { background: #2196f3; color: #fff; }
+    .btn-delete { background: #f44336; color: #fff; }
+    .btn-search { background: #ff9800; color: #fff; }
+    .btn-show-all { background: #9c27b0; color: #fff; }
+
+    .message {
+      min-height: 20px;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+
+    .message.success { color: #2e7d32; }
+    .message.error { color: #c62828; }
+    .message.info { color: #1565c0; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+    }
+
+    th {
+      background: #f0f0f0;
+    }
+
+    tr:hover {
+      background: #fafafa;
+    }
+
+    .no-contacts {
+      font-size: 14px;
+      color: #777;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .buttons button {
+        flex: 1 1 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Contact Manager</h1>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="nameInput">Name</label>
+        <input type="text" id="nameInput" placeholder="Enter name" />
+      </div>
+      <div class="form-group">
+        <label for="phoneInput">Phone Number</label>
+        <input type="tel" id="phoneInput" placeholder="Enter phone number" />
+      </div>
+    </div>
+
+    <div class="buttons">
+      <button class="btn-add" id="addBtn">Add Contact</button>
+      <button class="btn-update" id="updateBtn">Update Contact</button>
+      <button class="btn-delete" id="deleteBtn">Delete Contact</button>
+      <button class="btn-search" id="searchBtn">Search Contact</button>
+      <button class="btn-show-all" id="showAllBtn">Display All Contacts</button>
+    </div>
+
+    <div id="message" class="message"></div>
+
+    <div id="tableContainer"></div>
+  </div>
+
+  <script>
+    // Contacts stored as: { name: phone }
+    const contacts = {};
+
+    const nameInput = document.getElementById('nameInput');
+    const phoneInput = document.getElementById('phoneInput');
+    const messageDiv = document.getElementById('message');
+    const tableContainer = document.getElementById('tableContainer');
+
+    // Helper to show messages
+    function showMessage(text, type = 'info') {
+      messageDiv.textContent = text;
+      messageDiv.className = 'message ' + type;
+    }
+
+    // Render contacts in a table
+    function renderContacts(list) {
+      const entries = Object.entries(list || contacts);
+
+      if (entries.length === 0) {
+        tableContainer.innerHTML = '<div class="no-contacts">No contacts to display.</div>';
+        return;
+      }
+
+      let html = '<table>';
+      html += '<tr><th>Name</th><th>Phone Number</th></tr>';
+
+      for (const [name, phone] of entries) {
+        html += `<tr><td>${name}</td><td>${phone}</td></tr>`;
+      }
+
+      html += '</table>';
+      tableContainer.innerHTML = html;
+    }
+
+    // Add contact
+    document.getElementById('addBtn').addEventListener('click', () => {
+      const name = nameInput.value.trim();
+      const phone = phoneInput.value.trim();
+
+      if (!name || !phone) {
+        showMessage('Please enter both name and phone number.', 'error');
+        return;
+      }
+
+      contacts[name] = phone;
+      showMessage('Contact added successfully.', 'success');
+      renderContacts();
+    });
+
+    // Update contact
+    document.getElementById('updateBtn').addEventListener('click', () => {
+      const name = nameInput.value.trim();
+      const phone = phoneInput.value.trim();
+
+      if (!name || !phone) {
+        showMessage('Please enter both name and new phone number.', 'error');
+        return;
+      }
+
+      if (contacts.hasOwnProperty(name)) {
+        contacts[name] = phone;
+        showMessage('Contact updated successfully.', 'success');
+        renderContacts();
+      } else {
+        showMessage('Name not found.', 'error');
+      }
+    });
+
+    // Delete contact
+    document.getElementById('deleteBtn').addEventListener('click', () => {
+      const name = nameInput.value.trim();
+
+      if (!name) {
+        showMessage('Please enter the name to delete.', 'error');
+        return;
+      }
+
+      if (contacts.hasOwnProperty(name)) {
+        delete contacts[name];
+        showMessage('Contact deleted successfully.', 'success');
+        renderContacts();
+      } else {
+        showMessage('Name not found.', 'error');
+      }
+    });
+
+    // Search contact
+    document.getElementById('searchBtn').addEventListener('click', () => {
+      const name = nameInput.value.trim();
+
+      if (!name) {
+        showMessage('Please enter the name to search.', 'error');
+        return;
+      }
+
+      if (contacts.hasOwnProperty(name)) {
+        const result = { [name]: contacts[name] };
+        showMessage('Contact found.', 'success');
+        renderContacts(result);
+      } else {
+        showMessage('Name not found.', 'error');
+        tableContainer.innerHTML = '';
+      }
+    });
+
+    // Display all contacts
+    document.getElementById('showAllBtn').addEventListener('click', () => {
+      renderContacts();
+      showMessage('Showing all contacts.', 'info');
+    });
+
+    // Initial state
+    renderContacts();
+  </script>
+</body>
+</html>
